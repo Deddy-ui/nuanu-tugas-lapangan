@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tugas - Preview Tab Baru</title>
+<style>
+body{font-family:sans-serif;background:#f2f2f2;padding:16px;max-width:500px;margin:auto}
+input,select,button{padding:16px;border-radius:12px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin-top:8px;font-size:16px}
+button{background:#000;color:#fff;font-weight:bold;border:none;cursor:pointer}
+button:active{transform:scale(0.97)}
+button:disabled{background:#ccc !important;color:#666}
+.card{background:#fff;padding:14px;border-radius:14px;margin-top:10px;border-left:6px solid #f59e0b}
+.cardSelesai{border-left:6px solid #22c55e;background:#f0fdf4}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;color:#fff;background:#f59e0b}
+.badgeTim{background:#8b5cf6}.badgeSelesai{background:#22c55e}.badgeFoto{background:#ec4899}
+.jamBox,.emailBox,.timBox,.fotoBox,.selesaiBox{background:#fff;padding:14px;border-radius:14px;margin-top:12px;border:2px solid #f59e0b}
+.emailBox{border-color:#3b82f6}.timBox{border-color:#8b5cf6}.fotoBox{border-color:#22c55e}.selesaiBox{border-color:#22c55e;background:#f0fdf4}
+.status{font-weight:bold;text-align:center;padding:10px;border-radius:10px;margin-top:8px;background:#22c55e;color:#fff}
+.prog{height:10px;background:#ddd;border-radius:20px;overflow:hidden}.prog div{height:100%;background:#22c55e;width:0%}
+.row{display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#8b5cf6;color:#fff;padding:8px 12px;border-radius:20px;font-size:14px;margin:4px 4px 0 0}
+.chip img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#fff}
+.fotoGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fotoItem{position:relative;background:#eee;border-radius:12px;overflow:hidden;border:2px solid #ec4899}
+.fotoTugas{width:100%;height:180px;object-fit:cover;display:block;cursor:zoom-in}
+.btnHapusFoto{position:absolute;top:6px;right:6px;width:32px !important;height:32px;padding:0 !important;background:#ff3b30 !important;border-radius:50% !important;z-index:2}
+.btnPreviewTab{position:absolute;bottom:6px;right:6px;width:36px !important;height:36px;padding:0 !important;background:rgba(0,0,0,.75) !important;border-radius:50% !important;z-index:2}
+.labelFoto{position:absolute;bottom:6px;left:6px;background:#ec4899;color:#fff;font-size:10px;padding:4px 8px;border-radius:10px;z-index:2}
+.fotoSlot{border:2px dashed #ec4899;border-radius:12px;padding:20px 10px;text-align:center;font-size:12px;color:#ec4899;background:#fdf2f8;min-height:140px;display:flex;align-items:center;justify-content:center}
+.tabBtn{flex:1;padding:12px;font-size:13px}
+.tabAktif{background:#22c55e !important}
+#kameraBox{display:none;background:#000;padding:10px;border-radius:14px;margin-top:10px}
+#videoKamera{width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<h1>💼 Tugas Harian Kerja - Tim</h1>
+<p style="text-align:center;background:#22c55e;color:#fff;padding:10px;border-radius:10px">✅ Preview Tab Baru - Klik foto / 🔍 = kebuka besar di tab baru, Back = balik, tombol tidak ke-block</p>
+
+<div class="timBox">
+  <b>👥 Anggota: Nanang & Dedy</b>
+  <div id="listAnggota" style="margin-top:6px"></div>
+  <div class="row">
+    <input id="namaAnggota" placeholder="Nama anggota baru" style="flex:1">
+    <button type="button" id="btnAnggota" style="width:130px;background:#8b5cf6">+ Tambah</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnFotoAnggotaLangsung" style="background:#22c55e;flex:1">📸 Foto Anggota</button>
+    <button type="button" id="btnFotoAnggotaGaleri" style="background:#f59e0b;flex:1">🖼️ Galeri</button>
+  </div>
+  <input type="file" id="fotoAnggotaKamera" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="fotoAnggotaGaleri" accept="image/*" style="display:none">
+  <div id="previewAnggotaBox"></div>
+  <label style="font-size:12px;font-weight:bold;margin-top:10px;display:block">Filter:</label>
+  <select id="filterAnggota"><option value="Semua">👥 Semua Anggota</option></select>
+</div>
+
+<div class="jamBox">
+<div style="text-align:center;font-weight:bold">⏰ JAM KERJA 10:00 - 19:00</div>
+<div class="row"><div style="flex:1"><label>Mulai</label><input id="jamMulai" type="time" value="10:00"></div><div style="flex:1"><label>Selesai</label><input id="jamSelesai" type="time" value="19:00"></div></div>
+<div id="infoJam" style="text-align:center;margin-top:8px">Total: 9 jam</div>
+<div id="statusKerja" class="status">Cek Status...</div>
+</div>
+
+<p id="progress">Progres: 0/0</p>
+<div class="prog"><div id="bar"></div></div>
+
+<div style="display:flex;gap:6px;margin-top:10px">
+  <button type="button" id="tabSemua" class="tabBtn tabAktif">📋 Semua</button>
+  <button type="button" id="tabBelum" class="tabBtn">⬜ Belum</button>
+  <button type="button" id="tabSelesai" class="tabBtn">✅ Selesai</button>
+</div>
+
+<div class="fotoBox">
+  <b>📝 Tambah Tugas + Max 2 Foto + Preview Tab Baru</b>
+  <input id="nama" placeholder="Tugas kerja apa?">
+  <input id="jam" type="time" value="10:00">
+  <select id="kat"><option>Kerja</option><option>Sekolah</option><option>Ibadah</option><option>Pribadi</option></select>
+  <label style="font-size:12px;font-weight:bold">Dikerjakan Oleh:</label>
+  <select id="pilihAnggota"></select>
+  <label style="font-size:12px;font-weight:bold;margin-top:10px;display:block">📸 Foto Hasil (Maks 2):</label>
+  <p id="infoFotoBaru" style="font-size:12px;text-align:center;color:#ec4899;font-weight:bold">📸 0 / 2 Foto</p>
+  <p style="font-size:11px;text-align:center;opacity:.7">Klik foto / tombol 🔍 untuk Preview Besar di Tab Baru</p>
+  <div class="row">
+    <button type="button" id="btnFotoLangsung" style="background:#22c55e;flex:1">📸 Foto Langsung</button>
+    <button type="button" id="btnFotoGaleri" style="background:#f59e0b;flex:1">🖼️ Galeri</button>
+  </div>
+  <input type="file" id="fotoTugasKamera" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="fotoTugasGaleri" accept="image/*" style="display:none">
+  <div id="preview2Foto" class="fotoGrid"></div>
+  <button type="button" id="btnBukaKameraLive" style="background:#000">🎥 Kamera Live</button>
+  <div id="kameraBox">
+    <video id="videoKamera" autoplay playsinline></video>
+    <div class="row">
+      <button type="button" id="btnJepret" style="background:#ff3b30">📸 Jepret</button>
+      <button type="button" id="btnTutupKamera" style="background:#666">❌ Tutup Kamera</button>
+    </div>
+    <canvas id="canvasKamera" style="display:none"></canvas>
+  </div>
+  <div class="row">
+    <button type="button" id="btnTambahTugas" style="background:#000;width:48%">+ Tambah Tugas</button>
+    <button type="button" id="btnTemplate" style="flex:1;background:#f59e0b">⚡ Template 10-19</button>
+  </div>
+</div>
+
+<div class="selesaiBox">
+  <b>✅ Tugas Yang Sudah Selesai</b>
+  <p id="infoSelesai">Belum ada tugas selesai</p>
+  <div id="listSelesai"></div>
+  <button type="button" id="btnHapusSelesai" style="background:#666">🗑️ Hapus Yang Sudah Selesai</button>
+</div>
+
+<div class="emailBox">
+  <b>📧 Kirim Laporan</b>
+  <input id="emailTujuan" type="email" placeholder="Email kamu">
+  <div class="row">
+    <button type="button" id="btnKirim" style="background:#3b82f6;width:48%">📧 Kirim</button>
+    <button type="button" id="btnKirimSelesai" style="background:#22c55e;flex:1">✅ Kirim Yang Selesai</button>
+  </div>
+</div>
+
+<div id="list"></div>
+
+<script>
+var tugas = [];
+var anggota = [{nama:"Nanang Angga Briantoro", foto:""}, {nama:"Dedy Sarifudin", foto:""}];
+var fotoAnggotaTemp = "";
+var fotoBaru = [];
+var filterTab = "Semua";
+var streamKamera = null;
+
+var template = [
+["10:00","Datang & absen / persiapan"],["10:15","Cek email & pesan penting"],["10:30","Buat daftar prioritas"],["11:00","Kerjakan tugas utama"],["13:00","Istirahat & makan siang"],["14:00","Lanjut tugas / meeting"],["16:00","Follow up client"],["17:30","Cek progres & laporan"],["18:30","Siapkan tugas besok"],["19:00","Rapikan meja & pulang"]
+];
+function jamSekarang(){ var d=new Date(); var h=d.getHours()<10?'0'+d.getHours():d.getHours(); var m=d.getMinutes()<10?'0'+d.getMinutes():d.getMinutes(); return h+':'+m; }
+function bacaFile(file, callback){
+  var r = new FileReader();
+  r.onload = function(ev){ callback(ev.target.result); };
+  r.onerror = function(){ alert('Foto gagal dibaca karena masih dibuka lewat content://\nBuka lewat file:/// atau tiiny.host'); };
+  r.readAsDataURL(file);
+}
+// PREVIEW TAB BARU - BUKAN MODAL, JADI TIDAK PERNAH NGE-BLOCK TOMBOL
+function previewTabBaru(src){
+  if(!src){ alert('Foto belum ada / rusak, foto ulang'); return; }
+  var w = window.open();
+  if(!w){ alert('Popup ke-block Chrome. Izinkan popup untuk file ini, atau klik foto lagi.'); return; }
+  w.document.write('<html><head><title>Preview Foto Hasil Pekerjaan</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{margin:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;color:#fff;font-family:sans-serif}img{max-width:100%;max-height:85vh;object-fit:contain}button{padding:14px 20px;border-radius:12px;border:none;background:#fff;color:#000;font-weight:bold;margin-top:12px;font-size:16px}</style></head><body><img src="'+src+'"><p>Foto Hasil Pekerjaan - Max 2 Foto</p><button onclick="window.close()">❌ Tutup Preview - Balik ke Tugas</button><p style="font-size:12px;opacity:.7">Atau klik tombol Back HP kamu</p></body></html>');
+  w.document.close();
+}
+function tampilAnggota(){
+  var box=document.getElementById('listAnggota'); box.innerHTML='';
+  for(var i=0;i<anggota.length;i++){
+    var s=document.createElement('span'); s.className='chip';
+    var fotoHtml = anggota[i].foto ? '<img src="'+anggota[i].foto+'" style="width:32px;height:32px;border-radius:50%;object-fit:cover" onclick="previewTabBaru(\''+anggota[i].foto+'\')">' : '👤';
+    s.innerHTML = fotoHtml + anggota[i].nama;
+    box.appendChild(s);
+  }
+  var pilih=document.getElementById('pilihAnggota');
+  pilih.innerHTML='<option value="Tim">👥 Tim / Semua</option>' + anggota.map(function(a){ return '<option>'+a.nama+'</option>' }).join('');
+  var filter=document.getElementById('filterAnggota');
+  var val=filter.value||'Semua';
+  filter.innerHTML='<option value="Semua">👥 Semua Anggota</option>' + anggota.map(function(a){ return '<option>'+a.nama+'</option>' }).join('');
+  filter.value = val;
+}
+function fotoHtml2(fotos){
+  if(!fotos || !fotos.length) return '<p style="font-size:12px;color:#888">📸 Belum ada foto - Klik Tambah Foto</p>';
+  var html='<div class="fotoGrid">';
+  for(var i=0;i<fotos.length;i++){
+    html+='<div class="fotoItem" data-f="'+i+'"><img src="'+fotos[i]+'" class="fotoTugas"><span class="labelFoto">Foto '+(i+1)+' / 2 • Klik = Preview</span><button type="button" class="btnHapusFoto" data-f="'+i+'">✕</button><button type="button" class="btnPreviewTab" data-f="'+i+'">🔍</button></div>';
+  }
+  if(fotos.length===1) html+='<div class="fotoSlot">📸 Slot Foto 2 / 2<br>Masih Kosong</div>';
+  html+='</div><p style="font-size:11px;text-align:center;color:#ec4899">👆 Klik foto / 🔍 = Preview Besar di Tab Baru</p>';
+  return html;
+}
+function pasangKlikFoto(container, fotos){
+  var items = container.querySelectorAll('.fotoItem');
+  for(var k=0;k<items.length;k++){
+    (function(item){
+      var fi = parseInt(item.getAttribute('data-f'));
+      var img = item.querySelector('img');
+      img.onclick = function(){ previewTabBaru(fotos[fi]); };
+      item.querySelector('.btnPreviewTab').onclick = function(e){ e.stopPropagation(); previewTabBaru(fotos[fi]); };
+    })(items[k]);
+  }
+  var hapus = container.querySelectorAll('.btnHapusFoto');
+  for(var h=0;h<hapus.length;h++){
+    (function(btn){
+      btn.onclick = function(e){ e.stopPropagation(); var fi=parseInt(btn.getAttribute('data-f')); if(confirm('Hapus Foto '+(fi+1)+' ?')){ fotos.splice(fi,1); tampil(); tampilPreviewBaru(); } };
+    })(hapus[h]);
+  }
+}
+function tampilPreviewBaru(){
+  var box=document.getElementById('preview2Foto'); box.innerHTML='';
+  for(var i=0;i<fotoBaru.length;i++){
+    (function(i){
+      var d=document.createElement('div'); d.className='fotoItem';
+      d.innerHTML='<img src="'+fotoBaru[i]+'" class="fotoTugas"><span class="labelFoto">Foto '+(i+1)+' / 2 • Klik = Preview</span><button type="button" class="btnHapusFoto">✕</button><button type="button" class="btnPreviewTab">🔍</button>';
+      d.querySelector('img').onclick=function(){ previewTabBaru(fotoBaru[i]); };
+      d.querySelector('.btnPreviewTab').onclick=function(e){ e.stopPropagation(); previewTabBaru(fotoBaru[i]); };
+      d.querySelector('.btnHapusFoto').onclick=function(e){ e.stopPropagation(); fotoBaru.splice(i,1); tampilPreviewBaru(); };
+      box.appendChild(d);
+    })(i);
+  }
+  if(fotoBaru.length<2){
+    var slot=document.createElement('div'); slot.className='fotoSlot'; slot.innerHTML='📸 Slot Foto '+(fotoBaru.length+1)+' / 2<br>Masih Kosong';
+    box.appendChild(slot);
+  }
+  document.getElementById('infoFotoBaru').innerText = '📸 '+fotoBaru.length+' / 2 Foto - ' + (fotoBaru.length>=2 ? '✅ PENUH' : 'Masih bisa tambah '+(2-fotoBaru.length));
+  document.getElementById('btnFotoLangsung').disabled = fotoBaru.length>=2;
+  document.getElementById('btnFotoGaleri').disabled = fotoBaru.length>=2;
+  document.getElementById('btnBukaKameraLive').disabled = fotoBaru.length>=2;
+}
+function tampil(){
+  var list=document.getElementById('list'); list.innerHTML='';
+  var listS=document.getElementById('listSelesai'); listS.innerHTML='';
+  var filter=document.getElementById('filterAnggota').value||'Semua';
+  var selesaiArr = tugas.filter(function(t){ return t.selesai; });
+  document.getElementById('progress').innerText='Progres: '+selesaiArr.length+'/'+tugas.length+' selesai';
+  document.getElementById('bar').style.width = tugas.length ? (selesaiArr.length/tugas.length*100)+'%' : '0%';
+  document.getElementById('infoSelesai').innerText = selesaiArr.length ? 'Total '+selesaiArr.length+' tugas sudah selesai 🎉' : 'Belum ada tugas selesai';
+  for(var idx=0; idx<tugas.length; idx++){
+    var t=tugas[idx];
+    if(filter!=='Semua' && t.anggota!==filter && t.anggota!=='Tim') continue;
+    if(filterTab==='Belum' && t.selesai) continue;
+    if(filterTab==='Selesai' && !t.selesai) continue;
+    (function(t, idx){
+      var div=document.createElement('div'); div.className='card' + (t.selesai ? ' cardSelesai' : '');
+      if(!t.fotos) t.fotos = [];
+      var checked = t.selesai ? 'checked' : '';
+      var cls = t.selesai ? 'text-decoration:line-through;opacity:.6' : '';
+      var infoSelesai = t.selesai ? '<br><span class="badge badgeSelesai">✅ Selesai Jam '+(t.jamSelesai||'')+'</span>' : '<br><span style="font-size:11px;color:#f59e0b">⬜ Belum selesai</span>';
+      var btnSelesai = t.selesai ? '<button type="button" class="btnUndo" style="background:#f59e0b;margin-top:8px">↩️ Batalkan Selesai</button>' : '<button type="button" class="btnSelesai" style="background:#22c55e;margin-top:8px">✅ Tandai Selesai + Foto</button>';
+     
